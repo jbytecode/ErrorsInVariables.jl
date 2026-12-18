@@ -1,5 +1,7 @@
 # v0.1.8 (Upcoming Release)
 
+# v0.1.8 
+
 - Implement corrected least squares for linear models with a supplied
   measurement-error covariance matrix.
 - Fix SIMEX extrapolation: the rational extrapolant was fitted by Newton's method
