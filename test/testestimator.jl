@@ -122,4 +122,31 @@ import Random
     end
 
 
+    @testset "Location equivariance" begin
+        # Shifting dirtyx (and y) must shift the intercept only. The auxiliary
+        # regression contains an intercept, so the CGA sees identical costs and,
+        # with the same seed, returns the same slope.
+        rng = Random.MersenneTwister(42)
+        n = 40
+        cleanx = randn(rng, n) * sqrt(7.0)
+        otherx = randn(rng, n)
+        dirtyx = cleanx .+ randn(rng, n) * sqrt(3.0)
+        y = 5.0 .+ 5.0 .* cleanx .+ 2.0 .* otherx .+ randn(rng, n) * sqrt(5.0)
+
+        a = eive(dirtyx = dirtyx, y = y, otherx = nothing, rng = Random.MersenneTwister(1))
+        b = eive(dirtyx = dirtyx .+ 100.0, y = y .+ 50.0, otherx = nothing, rng = Random.MersenneTwister(1))
+        @test isapprox(a.betas[2], b.betas[2]; atol = 1e-6)
+        @test isapprox(b.betas[1], a.betas[1] + 50.0 - 100.0 * a.betas[2]; atol = 1e-6)
+
+        a = eive(dirtyx = dirtyx, y = y, otherx = otherx, rng = Random.MersenneTwister(1))
+        b = eive(dirtyx = dirtyx .+ 100.0, y = y, otherx = otherx, rng = Random.MersenneTwister(1))
+        @test isapprox(a.betas[2:3], b.betas[2:3]; atol = 1e-6)
+
+        # A large mean must not distort the slope (true slope 5).
+        slopes = [eive(dirtyx = (cleanx .+ randn(rng, n) * sqrt(3.0)) .+ 100.0,
+                       y = 5.0 .+ 5.0 .* cleanx .+ randn(rng, n) * sqrt(5.0),
+                       otherx = nothing, rng = Random.MersenneTwister(r)).betas[2] for r in 1:5]
+        @test all(s -> 3.5 < s < 6.5, slopes)
+    end
+
 end

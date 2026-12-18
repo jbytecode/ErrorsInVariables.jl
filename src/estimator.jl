@@ -109,13 +109,17 @@ function eivewithotherx(
 
     res = Array{Float64, 1}(undef, n)
 
-    auxX = Array{Float64, 2}(undef, n, numdummies)
+    # Auxiliary regression of dirtyx on an intercept and the binary proxies, as in the
+    # original R implementation (lm.fit(cbind(1, m), dirtyx)). Without the intercept the
+    # estimator is not location equivariant.
+    auxX = Array{Float64, 2}(undef, n, numdummies + 1)
+    auxX[:, 1] .= 1.0
 
-    betas = Array{Float64, 1}(undef, numdummies)
+    betas = Array{Float64, 1}(undef, numdummies + 1)
 
 
     function costfn(bits::Vector{Int})
-        auxX .= reshape(bits, n, numdummies)
+        auxX[:, 2:end] .= reshape(bits, n, numdummies)
         betas .= auxX \ dirtyx
         cleanX = auxX * betas
 
@@ -129,7 +133,7 @@ function eivewithotherx(
 
     finalbits = cga(chsize = chsize, costfunction = costfn, popsize = popsize, rng = rng)
 
-    auxX .= reshape(finalbits, n, numdummies)
+    auxX[:, 2:end] .= reshape(finalbits, n, numdummies)
     betas .= auxX \ dirtyx
     cleanX = auxX * betas
 
@@ -164,11 +168,15 @@ function eivewithoutotherx(
     chsize = n * numdummies
 
     res = Array{Float64, 1}(undef, n)
-    auxX = Array{Float64, 2}(undef, n, numdummies)
-    betas = Array{Float64, 1}(undef, numdummies)
+    # Auxiliary regression of dirtyx on an intercept and the binary proxies, as in the
+    # original R implementation (lm.fit(cbind(1, m), dirtyx)). Without the intercept the
+    # estimator is not location equivariant.
+    auxX = Array{Float64, 2}(undef, n, numdummies + 1)
+    auxX[:, 1] .= 1.0
+    betas = Array{Float64, 1}(undef, numdummies + 1)
 
     function costfn(bits::Vector{Int})
-        auxX .= reshape(bits, n, numdummies)
+        auxX[:, 2:end] .= reshape(bits, n, numdummies)
         betas .= auxX \ dirtyx
         cleanX = auxX * betas
 
@@ -181,7 +189,7 @@ function eivewithoutotherx(
 
     finalbits = cga(chsize = chsize, costfunction = costfn, popsize = popsize, rng = rng)
 
-    auxX .= reshape(finalbits, n, numdummies)
+    auxX[:, 2:end] .= reshape(finalbits, n, numdummies)
     betas .= auxX \ dirtyx
     cleanX = auxX * betas
 

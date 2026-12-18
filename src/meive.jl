@@ -113,7 +113,7 @@ function meivewithotherx(
 
 
     function costfn(bits::Vector{Int})::Float64
-        auxX = reshape(bits, n, numdummies)
+        auxX = hcat(ones(Float64, n), reshape(bits, n, numdummies))
         betas = auxX \ dirtyx
         cleanX = auxX * betas
 
@@ -132,7 +132,7 @@ function meivewithotherx(
 
     finalbits = cga(chsize = chsize, costfunction = costfn, popsize = popsize, rng = rng)
 
-    auxX = reshape(finalbits, n, numdummies)
+    auxX = hcat(ones(Float64, n), reshape(finalbits, n, numdummies))
     betas = auxX \ dirtyx
     cleanX = auxX * betas
 
@@ -166,7 +166,7 @@ function meivewithoutotherx(
 
 
     function costfn(bits::Vector{Int})::Float64
-        auxX = reshape(bits, n, numdummies)
+        auxX = hcat(ones(Float64, n), reshape(bits, n, numdummies))
         betas = auxX \ dirtyx
         cleanX = auxX * betas
 
@@ -185,7 +185,7 @@ function meivewithoutotherx(
 
     finalbits = cga(chsize = chsize, costfunction = costfn, popsize = popsize, rng = rng)
 
-    auxX = reshape(finalbits, n, numdummies)
+    auxX = hcat(ones(Float64, n), reshape(finalbits, n, numdummies))
     betas = auxX \ dirtyx
     cleanX = auxX * betas
 
