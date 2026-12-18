@@ -1,4 +1,7 @@
-# v0.1.9 (Upcoming Release)
+# v0.1.10 (Upcoming Release)
+
+
+# v0.1.9 
 
 - Fix `eive` and `meive`: the auxiliary regression of `dirtyx` on the binary proxies had no
   intercept, unlike the original R implementation (`lm.fit(cbind(1, m), dirtyx)`). The
