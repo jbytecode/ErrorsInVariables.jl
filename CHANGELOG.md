@@ -1,5 +1,12 @@
 # v0.1.9 (Upcoming Release)
 
+- Fix `eive` and `meive`: the auxiliary regression of `dirtyx` on the binary proxies had no
+  intercept, unlike the original R implementation (`lm.fit(cbind(1, m), dirtyx)`). The
+  estimators were therefore not location equivariant: shifting `dirtyx` changed the slope,
+  and for data with a large mean (e.g. blood pressure around 140) the slope was strongly
+  biased towards zero. The auxiliary regression now includes an intercept. Results change
+  slightly even for centred data.
+
 # v0.1.8 
 
 - Implement corrected least squares for linear models with a supplied

@@ -77,4 +77,15 @@ end
     @test abs(result.betas[2] - 10.0) < abs(dirtybetas[2] - 10.0)
 end
 
+@testset "Multivariate case - location equivariance" begin
+    rng = Random.MersenneTwister(7)
+    n = 40
+    cleanx = randn(rng, n) * sqrt(7.0)
+    dirtyx = cleanx .+ randn(rng, n) * sqrt(3.0)
+    Y = hcat(20.0 .+ 10.0 .* cleanx .+ randn(rng, n), 10.0 .+ 20.0 .* cleanx .+ randn(rng, n))
+    a = meive(dirtyx = dirtyx, y = Y, otherx = nothing, rng = Random.MersenneTwister(1))
+    b = meive(dirtyx = dirtyx .+ 100.0, y = Y, otherx = nothing, rng = Random.MersenneTwister(1))
+    @test isapprox(a.betas[2, :], b.betas[2, :]; atol = 1e-6)
+end
+
 end
