@@ -30,7 +30,7 @@ parameters that minimize the sum of squares of orthogonal residuals.
 `maxiterations::Int`: Maximum number of iterations.
 
 `initialbetas::Union{Nothing, Vector}`: Initial values for the parameters. 
-If nothing, random values are used.
+If nothing, the OLS estimates are used.
 
 
 # Returns:
@@ -58,9 +58,12 @@ function orthogonal_regression(X::Matrix,
     n, p = size(X)
 
     if isnothing(initialbetas)
-        initial = rand(p)
+        # Start from the OLS estimates: they are deterministic and lie in the
+        # basin of the minimum of the orthogonal objective. A random start may
+        # lead Newton's method away from the minimum.
+        initial = Vector{Float64}(X \ y)
     else
-        initial = initialbetas
+        initial = Vector{Float64}(initialbetas)
     end
 
     ortres = Array{Float64, 1}(undef, n)
@@ -68,7 +71,6 @@ function orthogonal_regression(X::Matrix,
 
     function objective(params)
         res .= y .- X * params
-        exclude_intercept = params[2:end]
         if xhasintercept
             exclude_intercept = params[2:end]
             ortres .= res ./ sqrt(1 .+ sum(exclude_intercept .^ 2))

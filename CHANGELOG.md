@@ -2,6 +2,25 @@
 
 - Implement corrected least squares for linear models with a supplied
   measurement-error covariance matrix.
+- Fix SIMEX extrapolation: the rational extrapolant was fitted by Newton's method
+  from a random starting point and occasionally produced extreme estimates.
+  `extrapolate` and `simex` now take `method = :quadratic` (default), `:linear` or
+  `:nonlinear`; the nonlinear (rational) fit is deterministic and has no pole in
+  [-1, max(λ)], falling back to the quadratic extrapolant (with `converged = false`)
+  when it is not identified. **The default changed from the rational to the quadratic
+  extrapolant.**
+- SIMEX functions accept an `rng` keyword argument for reproducible results;
+  `simex_single_iteration` now returns a `Vector` instead of a `1 × p` matrix.
+- Fix `cga` not terminating for some population sizes (e.g. 20, 30, 70) because
+  floating-point drift left probabilities at ~1e-17 instead of exactly 0 or 1.
+- Fix `meive` throwing `UndefVarError` when `otherx` is given.
+- Fix `dd` moment corrections: each column is now corrected by its own variance and
+  covariance with `y`; previously a scalar average over all columns was used, which
+  made the estimator inconsistent with more than one regressor.
+- `iv` throws `ArgumentError` instead of returning an error `String`, and solves
+  linear systems instead of forming explicit inverses.
+- `orthogonal_regression` starts from the OLS estimates instead of random values.
+- Remove unused `bitoptimizer.jl`.
 
 # v0.1.7
 

@@ -47,4 +47,32 @@ import Random: MersenneTwister
     end
 
 
+@testset "probabilities reach the boundaries exactly" begin
+        # 0.5 - 15 * (1/30) is 1.4e-17 in floating point, not 0.0.
+        # Without snapping, such a probability is almost never updated
+        # again and cga() does not terminate for popsize = 30.
+        for popsize in (20, 30, 70)
+            mutation = 1.0 / popsize
+            probs = [0.5]
+            for _ in 1:(popsize ÷ 2 + 1)
+                ErrorsInVariables.CGA.cgaupdate!(probs, [0], [1], mutation)
+            end
+            @test probs[1] == 0.0
+
+            probs = [0.5]
+            for _ in 1:(popsize ÷ 2 + 1)
+                ErrorsInVariables.CGA.cgaupdate!(probs, [1], [0], mutation)
+            end
+            @test probs[1] == 1.0
+        end
+    end
+
+    @testset "cga terminates for several population sizes" begin
+        f(bits) = sum(bits)
+        for popsize in (20, 30, 50, 70, 100)
+            result = cga(chsize = 30, costfunction = f, popsize = popsize, rng = MersenneTwister(1))
+            @test length(result) == 30
+        end
+    end
+
 end

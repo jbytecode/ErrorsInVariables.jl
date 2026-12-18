@@ -55,4 +55,22 @@ import Random
     end
 
 
+@testset "Matches the closed-form TLS solution" begin
+        # For simple regression the orthogonal (TLS) estimator is the Deming 
+        # estimator with λ = 1.
+        rng = Random.MersenneTwister(2024)
+        n = 30
+        for _ in 1:100
+            cleanx = randn(rng, n) * sqrt(7.0)
+            dirtyx = cleanx .+ randn(rng, n) * sqrt(3.0)
+            y = 5.0 .+ 5.0 .* cleanx .+ randn(rng, n) * sqrt(5.0)
+
+            result = orthogonal_regression(hcat(ones(n), dirtyx), y)
+            expected = deming(dirtyx, y, 1.0).betas
+
+            @test result.converged
+            @test isapprox(result.betas, expected, atol=1e-4)
+        end
+    end
+
 end

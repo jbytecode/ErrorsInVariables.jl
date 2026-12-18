@@ -9,7 +9,7 @@ import Random: AbstractRNG, MersenneTwister
 
 
 """
-    eive(;
+    meive(;
     dirtyx::Vector{T},
     y::Matrix{T},
     otherx::Union{Nothing, Matrix{T}, Vector{T}},
@@ -104,7 +104,7 @@ function meivewithotherx(
     otherx::Union{Matrix{T}, Vector{T}},
     popsize::Int = 50,
     numdummies::Int = 10,
-    rng::RNGType = MersenneTwister(1234))::EiveResult where {T<:Real, RNGType <: AbstractRNG}
+    rng::RNGType = MersenneTwister(1234))::SimpleEiveResult where {T<:Real, RNGType <: AbstractRNG}
 
 
     n = length(dirtyx)
@@ -151,7 +151,7 @@ end
     popsize::Int = 50,
     numdummies::Int = 10,
     rng::RNGType = MersenneTwister(1234),
-)::EiveResult where {T<:Real, RNGType <: AbstractRNG}
+)::SimpleEiveResult where {T<:Real, RNGType <: AbstractRNG}
 """
 function meivewithoutotherx(
     dirtyx::Vector{T},
