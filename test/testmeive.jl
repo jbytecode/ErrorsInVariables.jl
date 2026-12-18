@@ -45,4 +45,36 @@ import Random
 end
 
 
-end 
+@testset "Multivariate case - 2 response with otherx" begin
+    rng = Random.MersenneTwister(1234)
+
+    n = 30
+
+    deltax = randn(rng, n) * sqrt(3.0)
+    cleanx = randn(rng, n) * sqrt(7.0)
+    otherx = randn(rng, n) * sqrt(7.0)
+
+    e1 = randn(rng, n) * sqrt(5.0)
+    e2 = randn(rng, n) * sqrt(5.0)
+
+    y1 = 20.0 .+ 10.0 .* cleanx .+ 5.0 .* otherx .+ e1
+    y2 = 10.0 .+ 20.0 .* cleanx .+ 5.0 .* otherx .+ e2
+
+    dirtyx = cleanx .+ deltax
+
+    result = meive(
+        dirtyx = dirtyx,
+        y = hcat(y1, y2),
+        otherx = otherx,
+        popsize = 50,
+        numdummies = 10,
+    )
+
+    @test result isa EiveResult
+    @test length(result.betas) == 3
+
+    dirtybetas = hcat(ones(n), dirtyx, otherx) \ y1
+    @test abs(result.betas[2] - 10.0) < abs(dirtybetas[2] - 10.0)
+end
+
+end

@@ -30,9 +30,9 @@ using ErrorsInVariables
 x = Float64[7, 8.3, 10.5, 9, 5.1, 8.2, 10.2, 10.3, 7.1, 5.9]
 y = Float64[7.9, 8.2, 9.6, 9, 6.5, 7.3, 10.2, 10.6, 6.3, 5.2]
 
-# The lambda parameter is set to 4.0
 # Lambda is the ratio of the variance of the errors in the y variable 
-# to the variance of the errors in the x variable.
+# to the variance of the errors in the x variable. Here the error variance
+# of x is assumed to be four times the error variance of y.
 λ = 1.0 / 4.0
 
 result = deming(x, y, λ)

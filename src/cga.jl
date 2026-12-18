@@ -80,15 +80,29 @@ function cgaupdate!(
 
 	chsize = length(probvector)
 
+	# Probabilities move in steps of size `mutation`, so any value closer to a
+	# boundary than half a step is floating-point drift (e.g. 1.4e-17 instead of 0.0
+	# for popsize = 30). Such a value would almost never be updated again and
+	# `converged` would never become true, so snap it to the boundary.
+	halfstep = mutation / 2.0
+
 	for i ∈ 1:chsize
 		if winner[i] != loser[i]
 			if isone(winner[i])
-				probvector[i] = min(1.0, probvector[i] + mutation)
+				p = probvector[i] + mutation
 			else
-				probvector[i] = max(0.0, probvector[i] - mutation)
+				p = probvector[i] - mutation
 			end
+			if p < halfstep
+				p = 0.0
+			elseif p > 1.0 - halfstep
+				p = 1.0
+			end
+			probvector[i] = p
 		end
 	end
+
+	return nothing
 end
 
 """
